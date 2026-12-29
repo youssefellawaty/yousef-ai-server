@@ -1,0 +1,35 @@
+# Render blueprint for the free tier: one web service + one Postgres.
+# Free Postgres on Render is deleted after 30 days, so the long-term plan is a free Neon
+# database (no expiry) with this same web service pointed at it through ConnectionStrings__Default.
+services:
+  - type: web
+    name: yousef-ai
+    runtime: docker
+    plan: free
+    dockerfilePath: ./Dockerfile
+    healthCheckPath: /api/health
+    envVars:
+      - key: Database__Provider
+        value: postgres
+      - key: Database__AutoMigrate
+        value: "true"
+      - key: Ai__Provider
+        value: gemini
+      - key: Ai__Model
+        value: gemini-3.5-flash-lite
+      - key: Auth__AllowLegacyToken
+        value: "true"
+      - key: Auth__LegacyAppToken
+        sync: false          # set in the dashboard, never in the repo
+      - key: Ai__GeminiKey
+        sync: false          # set in the dashboard, never in the repo
+      - key: ConnectionStrings__Default
+        fromDatabase:
+          name: yousef-ai-db
+          property: connectionString
+
+databases:
+  - name: yousef-ai-db
+    plan: free
+    databaseName: yousefai
+    user: yousef
